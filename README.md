@@ -1,19 +1,28 @@
---// FIAT HUB - KAITUN COMPLETO V2.0
+--// FIAT HUB - UI MULTIFUNÇÃO V6.3 (Completo)
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local player = Players.LocalPlayer
-local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+local humanoid
+local originalSettings = {}
 local connections = {}
+local cursor
 
--- UI
+-- Tocar som ao iniciar
+local sound = Instance.new("Sound")
+sound.SoundId = "rbxassetid://78267113234809"
+sound.Volume = 1
+sound.Parent = workspace
+sound:Play()
+
+-- Criando ScreenGui
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "FiatHubUI"
 ScreenGui.Parent = game:GetService("CoreGui")
 
+-- Frame Principal
 local MainFrame = Instance.new("Frame")
 MainFrame.Size = UDim2.new(0, 550, 0, 600)
 MainFrame.Position = UDim2.new(0.25, 0, 0.1, 0)
@@ -24,6 +33,56 @@ MainFrame.Draggable = true
 MainFrame.Parent = ScreenGui
 Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
 
+-- Título
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 0, 40)
+title.Position = UDim2.new(0, 10, 0, 5)
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.fromRGB(0, 200, 255)
+title.Text = "Dono: FIAT_GORDIN | ADM GAY: LORENZO_GORDIN"
+title.Font = Enum.Font.Gotham -- fonte alterada por script, ID aplicado via FontId abaixo
+title.TextSize = 20
+title.FontFace = Font.new("rbxassetid://12187372175")
+title.Parent = MainFrame
+
+-- Botão X
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -35, 0, 5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.Text = "X"
+closeBtn.Font = Enum.Font.Gotham
+closeBtn.TextSize = 18
+closeBtn.FontFace = Font.new("rbxassetid://12187372175")
+closeBtn.Parent = MainFrame
+Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
+
+-- Reabrir botão 🗿
+local reopenBtn = Instance.new("ImageButton")
+reopenBtn.Size = UDim2.new(0, 50, 0, 50)
+reopenBtn.Position = UDim2.new(0, 20, 0.8, 0)
+reopenBtn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+reopenBtn.Image = "rbxassetid://16377625995" -- imagem do quadrado
+reopenBtn.Visible = false
+reopenBtn.Active = true
+reopenBtn.Draggable = true
+reopenBtn.Parent = ScreenGui
+Instance.new("UICorner", reopenBtn).CornerRadius = UDim.new(0, 8)
+local stroke = Instance.new("UIStroke", reopenBtn)
+stroke.Thickness = 3
+stroke.Color = Color3.fromRGB(0, 120, 255)
+
+-- Scroll
+local Scrolling = Instance.new("ScrollingFrame")
+Scrolling.Size = UDim2.new(1, -20, 1, -60)
+Scrolling.Position = UDim2.new(0, 10, 0, 50)
+Scrolling.CanvasSize = UDim2.new(0,0,6,0)
+Scrolling.ScrollBarThickness = 6
+Scrolling.BackgroundTransparency = 1
+Scrolling.Parent = MainFrame
+
+-- Criador de Botões
 local function criarBotao(nome, ordem)
     local botao = Instance.new("TextButton")
     botao.Size = UDim2.new(1, -10, 0, 35)
@@ -31,393 +90,400 @@ local function criarBotao(nome, ordem)
     botao.BackgroundColor3 = Color3.fromRGB(50, 50, 100)
     botao.TextColor3 = Color3.fromRGB(255, 255, 255)
     botao.Text = nome
-    botao.Font = Enum.Font.SourceSansBold
+    botao.Font = Enum.Font.Gotham
+    botao.FontFace = Font.new("rbxassetid://12187372175")
     botao.TextSize = 16
-    botao.Parent = MainFrame
+    botao.Parent = Scrolling
     Instance.new("UICorner", botao).CornerRadius = UDim.new(0, 6)
     return botao
 end
 
--- Botões
-local btnStartKaitun = criarBotao("Iniciar Kaitun", 0)
-local btnStopKaitun = criarBotao("Parar Kaitun", 1)
-local btnBring = criarBotao("Bring Mobs (Normal)", 2)
-local btnFastAttack = criarBotao("Fast Attack", 3)
+-- BOTÕES
+local btnAntiLag = criarBotao("Anti-Lag (Invisível)", 0)
+local btnReverter = criarBotao("Reverter Mapa", 1)
+local btnMouseFake = criarBotao("Mouse Fake", 2)
+local btnTirarMouse = criarBotao("Tirar Mouse", 3)
+local btnTravAnim = criarBotao("Travar Animação", 4)
+local btnVoltarAnim = criarBotao("Voltar Animação", 5)
+local btnBuracoNegro = criarBotao("Buraco Negro", 6)
+local btnFling = criarBotao("Fling", 7)
+local btnAimbot = criarBotao("AimBot", 8)
+local btnParar = criarBotao("Parar Tudo", 9)
+local btnFly = criarBotao("Fly", 10)
+local btnPararFly = criarBotao("Parar Fly", 11)
+local btnTeleportTool = criarBotao("Teleport Tool", 12)
+local btnEspiao = criarBotao("Espião", 13)
+local btnPararEspiao = criarBotao("Parar Espião", 14)
+local btnBoombox = criarBotao("Boombox", 15)
+local btnLanterna = criarBotao("Lanterna", 16)
+local btnEquipAll = criarBotao("Equip All Tools", 17)
+local btnSpeedHack = criarBotao("Speed Hack", 18)
+local btnGodMode = criarBotao("God Mode", 19)
+local btnKaitun = criarBotao("Kaitun", 20)
+local btnDiminuirUI = criarBotao("Diminuir/Voltar UI", 21)
+local btnDesligarUI = criarBotao("Desligar UI", 22)
+local btnShowCoord = criarBotao("Mostrar Coordenadas", 23)
+local btnFastAttack = criarBotao("HoHo Hub Fast Attack", 24)
+local btnStopFastAttack = criarBotao("Parar Fast Attack", 25)
 
--- Controles
-local KaitunRunning = false
-local BringActive = false
-local FastAttackActive = false
-local FastAttackDelay = 1
-
-btnBring.MouseButton1Click:Connect(function()
-    BringActive = not BringActive
-    btnBring.BackgroundColor3 = BringActive and Color3.fromRGB(0,120,255) or Color3.fromRGB(50,50,100)
+-- FECHAR/ABRIR UI
+closeBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    reopenBtn.Visible = true
+end)
+reopenBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    reopenBtn.Visible = false
 end)
 
--- Funções auxiliares
-local function Click()
-    wait(0.1)
-    game:GetService("VirtualUser"):CaptureController()
-    game:GetService("VirtualUser"):Button1Down(Vector2.new(1280, 672))
-end
-
-local function AutoHaki()
-    if not player.Character:FindFirstChild("HasBuso") then
-        ReplicatedStorage.Remotes.CommF_:InvokeServer("Buso")
+-- DIMINUIR / VOLTAR UI
+local uiMinimized = false
+local originalSize = MainFrame.Size
+local originalPos = MainFrame.Position
+btnDiminuirUI.MouseButton1Click:Connect(function()
+    if not uiMinimized then
+        MainFrame.Size = UDim2.new(0, 300, 0, 350)
+        MainFrame.Position = UDim2.new(0.35, 0, 0.2, 0)
+        uiMinimized = true
+    else
+        MainFrame.Size = originalSize
+        MainFrame.Position = originalPos
+        uiMinimized = false
     end
-end
+end)
 
-local function moverPara(Pos)
-    local Distance = (Pos.Position - player.Character.HumanoidRootPart.Position).Magnitude
-    local Speed = 200
-    if Distance < 25 then Speed = 5000
-    elseif Distance < 50 then Speed = 2000
-    elseif Distance < 150 then Speed = 800
-    elseif Distance < 250 then Speed = 600
-    elseif Distance < 500 then Speed = 300
-    elseif Distance < 750 then Speed = 250
-    elseif Distance >= 1000 then Speed = 200 end
-    TweenService:Create(player.Character.HumanoidRootPart, TweenInfo.new(Distance/Speed, Enum.EasingStyle.Linear), {CFrame = Pos}):Play()
-end
+-- FUNÇÕES ANTIGAS (Todas)
+btnAntiLag.MouseButton1Click:Connect(function()
+    originalSettings.shadows = game.Lighting.GlobalShadows
+    originalSettings.fog = game.Lighting.FogEnd
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+    game.Lighting.GlobalShadows = false
+    game.Lighting.FogEnd = 9e9
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") and v.Name ~= "HumanoidRootPart" then
+            v.Transparency = 1
+        end
+    end
+end)
 
--- Hitbox gigante invisível
-local function GiantHitbox()
-    spawn(function()
-        while FastAttackActive do
-            pcall(function()
-                local CombatFrameworkR = require(player.PlayerScripts.CombatFramework)
-                local y = debug.getupvalues(CombatFrameworkR)[2]
-                if typeof(y) == "table" and y.activeController then
-                    y.activeController.hitboxMagnitude = 200
-                    y.activeController.timeToNextAttack = 0
-                    y.activeController.attacking = false
-                    y.activeController.blocking = false
-                    y.activeController.active = false
+btnReverter.MouseButton1Click:Connect(function()
+    game.Lighting.GlobalShadows = originalSettings.shadows or true
+    game.Lighting.FogEnd = originalSettings.fog or 1000
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v:IsA("BasePart") then v.Transparency = 0
+        elseif v:IsA("Decal") then v.Transparency = 0 end
+    end
+end)
+
+btnMouseFake.MouseButton1Click:Connect(function()
+    if not cursor then
+        cursor = Instance.new("ImageLabel")
+        cursor.Size = UDim2.new(0, 30, 0, 30)
+        cursor.BackgroundTransparency = 1
+        cursor.Image = "rbxassetid://7072718362"
+        cursor.Position = UDim2.new(0.5, -15, 0.5, -15)
+        cursor.Active = true
+        cursor.Draggable = true
+        cursor.Parent = ScreenGui
+        connections["mouseClick"] = UserInputService.InputBegan:Connect(function(input, gpe)
+            if not gpe and cursor and cursor.Visible then
+                print("Clique fake em: ", cursor.Position)
+            end
+        end)
+    end
+    cursor.Visible = true
+end)
+
+btnTirarMouse.MouseButton1Click:Connect(function()
+    if cursor then cursor.Visible = false end
+end)
+
+btnTravAnim.MouseButton1Click:Connect(function()
+    if player.Character then
+        humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid and humanoid:FindFirstChild("Animator") then
+            for _, track in pairs(humanoid.Animator:GetPlayingAnimationTracks()) do
+                track:AdjustSpeed(0)
+            end
+        end
+    end
+end)
+
+btnVoltarAnim.MouseButton1Click:Connect(function()
+    if humanoid and humanoid:FindFirstChild("Animator") then
+        for _, track in pairs(humanoid.Animator:GetPlayingAnimationTracks()) do
+            track:AdjustSpeed(1)
+        end
+    end
+end)
+
+btnBuracoNegro.MouseButton1Click:Connect(function()
+    if connections["blackhole"] then return end
+    local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+    connections["blackhole"] = RunService.Heartbeat:Connect(function()
+        for _, v in pairs(workspace:GetDescendants()) do
+            if v:IsA("BasePart") and not v.Anchored and v ~= hrp then
+                local dir = (hrp.Position - v.Position).Unit
+                v.Velocity = dir * 100
+            end
+        end
+    end)
+end)
+
+btnFling.MouseButton1Click:Connect(function()
+    local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+    for _, plr in pairs(Players:GetPlayers()) do
+        if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            local target = plr.Character.HumanoidRootPart
+            local bv = Instance.new("BodyVelocity")
+            bv.Velocity = (target.Position - hrp.Position).Unit * 200
+            bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+            bv.Parent = target
+            game.Debris:AddItem(bv, 0.2)
+        end
+    end
+end)
+
+btnAimbot.MouseButton1Click:Connect(function()
+    if connections["aimbot"] then return end
+    local camera = workspace.CurrentCamera
+    connections["aimbot"] = RunService.RenderStepped:Connect(function()
+        local nearest, dist = nil, math.huge
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr ~= player and plr.Character and plr.Character:FindFirstChild("Head") then
+                local head = plr.Character.Head
+                local screenPos, onScreen = camera:WorldToViewportPoint(head.Position)
+                local mag = (Vector2.new(UserInputService:GetMouseLocation().X, UserInputService:GetMouseLocation().Y) - Vector2.new(screenPos.X, screenPos.Y)).Magnitude
+                if onScreen and mag < dist then
+                    dist = mag
+                    nearest = head
                 end
-            end)
-            wait(0.1)
+            end
+        end
+        if nearest then
+            camera.CFrame = CFrame.new(camera.CFrame.Position, nearest.Position)
         end
     end)
-end
+end)
 
+btnFly.MouseButton1Click:Connect(function()
+    if connections["fly"] then return end
+    local char = player.Character
+    humanoid = char and char:FindFirstChildOfClass("Humanoid")
+    if not humanoid then return end
+    connections["fly"] = RunService.Heartbeat:Connect(function()
+        local move = humanoid.MoveDirection
+        if move.Magnitude > 0 then
+            char:TranslateBy(move * 10)
+        end
+    end)
+end)
+
+btnPararFly.MouseButton1Click:Connect(function()
+    if connections["fly"] then connections["fly"]:Disconnect() connections["fly"]=nil end
+end)
+
+btnTeleportTool.MouseButton1Click:Connect(function()
+    local tool = Instance.new("Tool")
+    tool.RequiresHandle = false
+    tool.Name = "Teleport Tool"
+    tool.Parent = player.Backpack
+    tool.Activated:Connect(function()
+        local mouse = player:GetMouse()
+        if mouse.Hit then
+            player.Character:MoveTo(mouse.Hit.p + Vector3.new(0,3,0))
+        end
+    end)
+end)
+
+btnEspiao.MouseButton1Click:Connect(function()
+    if connections["espiao"] then return end
+    connections["espiao"] = RunService.RenderStepped:Connect(function()
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr ~= player and plr.Character and plr.Character:FindFirstChild("Head") then
+                local head = plr.Character.Head
+                if not head:FindFirstChild("EspiaoName") then
+                    local gui = Instance.new("BillboardGui")
+                    gui.Name = "EspiaoName"
+                    gui.Adornee = head
+                    gui.Size = UDim2.new(0,200,0,50)
+                    gui.AlwaysOnTop = true
+                    local label = Instance.new("TextLabel")
+                    label.Size = UDim2.new(1,0,1,0)
+                    label.BackgroundTransparency = 1
+                    label.TextColor3 = Color3.fromRGB(255,255,255)
+                    label.Text = plr.Name
+                    label.Font = Enum.Font.Gotham
+                    label.FontFace = Font.new("rbxassetid://12187372175")
+                    label.TextSize = 16
+                    label.Parent = gui
+                    gui.Parent = head
+                end
+                if not plr.Character:FindFirstChild("EspiaoHighlight") then
+                    local hl = Instance.new("Highlight")
+                    hl.Name = "EspiaoHighlight"
+                    hl.FillTransparency = 1
+                    hl.OutlineColor = Color3.fromRGB(255,255,255)
+                    hl.Parent = plr.Character
+                end
+            end
+        end
+    end)
+end)
+
+btnPararEspiao.MouseButton1Click:Connect(function()
+    if connections["espiao"] then
+        connections["espiao"]:Disconnect()
+        connections["espiao"] = nil
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr.Character and plr.Character:FindFirstChild("Head") then
+                local gui = plr.Character.Head:FindFirstChild("EspiaoName")
+                if gui then gui:Destroy() end
+            end
+            if plr.Character and plr.Character:FindFirstChild("EspiaoHighlight") then
+                plr.Character.EspiaoHighlight:Destroy()
+            end
+        end
+    end
+end)
+
+btnBoombox.MouseButton1Click:Connect(function()
+    local tool = Instance.new("Tool")
+    tool.Name = "Boombox"
+    tool.RequiresHandle = false
+    tool.Parent = player.Backpack
+end)
+
+btnLanterna.MouseButton1Click:Connect(function()
+    local tool = Instance.new("Tool")
+    tool.Name = "Lanterna"
+    tool.RequiresHandle = false
+    tool.Parent = player.Backpack
+    tool.Activated:Connect(function()
+        local light = Instance.new("PointLight")
+        light.Brightness = 10
+        light.Range = 20
+        light.Parent = player.Character:FindFirstChild("HumanoidRootPart")
+    end)
+end)
+
+btnEquipAll.MouseButton1Click:Connect(function()
+    for _, tool in pairs(player.Backpack:GetChildren()) do
+        if tool:IsA("Tool") then
+            humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+            humanoid:EquipTool(tool)
+        end
+    end
+end)
+
+btnSpeedHack.MouseButton1Click:Connect(function()
+    humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then humanoid.WalkSpeed = 140 end
+end)
+
+btnGodMode.MouseButton1Click:Connect(function()
+    if humanoid then
+        humanoid.MaxHealth = math.huge
+        humanoid.Health = humanoid.MaxHealth
+    end
+end)
+
+-- Kaitun
+btnKaitun.MouseButton1Click:Connect(function()
+    getgenv().Mode = "OneClick"
+    getgenv().Setting = {
+        ["Team"] = "Pirates",
+        ["FucusOnLevel"] = true,
+        ["Fruits"] = {
+            ["Primary"] = {"Dough-Dough","Dragon-Dragon","Buddha-Buddha"},
+            ["Normal"] = {"Flame-Flame","Light-Light","Magma-Magma"},
+        },
+        ["Lock Fruits"] = {"Yeti-Yeti","T-Rex-T-Rex"},
+        ["IdleCheck"] = 300,
+    }
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/xQuartyx/QuartyzScript/main/Loader.lua"))()
+end)
+
+-- Desligar UI
+btnDesligarUI.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Parar Tudo
+btnParar.MouseButton1Click:Connect(function()
+    for name, conn in pairs(connections) do
+        if conn then conn:Disconnect() connections[name]=nil end
+    end
+    if humanoid then humanoid.WalkSpeed = 16 end
+    print("Todas funções desligadas")
+end)
+
+-- Mostrar Coordenadas
+btnShowCoord.MouseButton1Click:Connect(function()
+    if not ScreenGui:FindFirstChild("CoordLabel") then
+        local coordLabel = Instance.new("TextLabel")
+        coordLabel.Name = "CoordLabel"
+        coordLabel.Size = UDim2.new(0, 200, 0, 40)
+        coordLabel.Position = UDim2.new(1, -210, 0, 10)
+        coordLabel.BackgroundTransparency = 0.5
+        coordLabel.BackgroundColor3 = Color3.fromRGB(0,0,0)
+        coordLabel.TextColor3 = Color3.fromRGB(0,255,0)
+        coordLabel.Font = Enum.Font.Gotham
+        coordLabel.FontFace = Font.new("rbxassetid://12187372175")
+        coordLabel.TextSize = 16
+        coordLabel.Parent = ScreenGui
+        RunService.RenderStepped:Connect(function()
+            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                local pos = player.Character.HumanoidRootPart.Position
+                coordLabel.Text = "X: "..math.floor(pos.X).."  Y: "..math.floor(pos.Y).."  Z: "..math.floor(pos.Z)
+            end
+        end)
+    end
+end)
+
+-- HOHO HUB FAST ATTACK
+local fastAttackRunning = false
+local fastAttackConnection
 btnFastAttack.MouseButton1Click:Connect(function()
-    FastAttackActive = not FastAttackActive
-    btnFastAttack.BackgroundColor3 = FastAttackActive and Color3.fromRGB(0,120,255) or Color3.fromRGB(50,50,100)
-    if FastAttackActive then
-        GiantHitbox()
-    end
-end)
-
--- Kaitun Farm por nível
-local function KaitunFarm()
-    spawn(function()
-        while KaitunRunning do
-            if game.PlaceId == 2753915549 then
-    World1 = true
-elseif game.PlaceId == 4442272183 then
-    World2 = true
-elseif game.PlaceId == 7449423635 then
-    World3 = true
-else
-    game:GetService("Players").LocalPlayer:Kick("Do not Support, Please wait...")
-end
-
-function CheckQuest() 
-    MyLevel = game:GetService("Players").LocalPlayer.Data.Level.Value
-    if World1 then
-        if MyLevel == 1 or MyLevel <= 9 then
-            Mon = "Bandit"
-            LevelQuest = 1
-            NameQuest = "BanditQuest1"
-            NameMon = "Bandit"
-            CFrameQuest = CFrame.new(1059.37195, 15.4495068, 1550.4231, 0.939700544, -0, -0.341998369, 0, 1, -0, 0.341998369, 0, 0.939700544)
-            CFrameMon = CFrame.new(1045.962646484375, 27.00250816345215, 1560.8203125)
-        elseif MyLevel == 10 or MyLevel <= 14 then
-            Mon = "Monkey"
-            LevelQuest = 1
-            NameQuest = "JungleQuest"
-            NameMon = "Monkey"
-            CFrameQuest = CFrame.new(-1598.08911, 35.5501175, 153.377838, 0, 0, 1, 0, 1, -0, -1, 0, 0)
-            CFrameMon = CFrame.new(-1448.51806640625, 67.85301208496094, 11.46579647064209)
-        elseif MyLevel == 15 or MyLevel <= 29 then
-            Mon = "Gorilla"
-            LevelQuest = 2
-            NameQuest = "JungleQuest"
-            NameMon = "Gorilla"
-            CFrameQuest = CFrame.new(-1598.08911, 35.5501175, 153.377838, 0, 0, 1, 0, 1, -0, -1, 0, 0)
-            CFrameMon = CFrame.new(-1129.8836669921875, 40.46354675292969, -525.4237060546875)
-        elseif MyLevel == 30 or MyLevel <= 39 then
-            Mon = "Pirate"
-            LevelQuest = 1
-            NameQuest = "BuggyQuest1"
-            NameMon = "Pirate"
-            CFrameQuest = CFrame.new(-1141.07483, 4.10001802, 3831.5498, 0.965929627, -0, -0.258804798, 0, 1, -0, 0.258804798, 0, 0.965929627)
-            CFrameMon = CFrame.new(-1103.513427734375, 13.752052307128906, 3896.091064453125)
-        elseif MyLevel == 40 or MyLevel <= 59 then
-            Mon = "Brute"
-            LevelQuest = 2
-            NameQuest = "BuggyQuest1"
-            NameMon = "Brute"
-            CFrameQuest = CFrame.new(-1141.07483, 4.10001802, 3831.5498, 0.965929627, -0, -0.258804798, 0, 1, -0, 0.258804798, 0, 0.965929627)
-            CFrameMon = CFrame.new(-1140.083740234375, 14.809885025024414, 4322.92138671875)
-        elseif MyLevel == 60 or MyLevel <= 74 then
-            Mon = "Desert Bandit"
-            LevelQuest = 1
-            NameQuest = "DesertQuest"
-            NameMon = "Desert Bandit"
-            CFrameQuest = CFrame.new(894.488647, 5.14000702, 4392.43359, 0.819155693, -0, -0.573571265, 0, 1, -0, 0.573571265, 0, 0.819155693)
-            CFrameMon = CFrame.new(924.7998046875, 6.44867467880249, 4481.5859375)
-        elseif MyLevel == 75 or MyLevel <= 89 then
-            Mon = "Desert Officer"
-            LevelQuest = 2
-            NameQuest = "DesertQuest"
-            NameMon = "Desert Officer"
-            CFrameQuest = CFrame.new(894.488647, 5.14000702, 4392.43359, 0.819155693, -0, -0.573571265, 0, 1, -0, 0.573571265, 0, 0.819155693)
-            CFrameMon = CFrame.new(1608.2822265625, 8.614224433898926, 4371.00732421875)
-        elseif MyLevel == 90 or MyLevel <= 99 then
-            Mon = "Snow Bandit"
-            LevelQuest = 1
-            NameQuest = "SnowQuest"
-            NameMon = "Snow Bandit"
-            CFrameQuest = CFrame.new(1389.74451, 88.1519318, -1298.90796, -0.342042685, 0, 0.939684391, 0, 1, 0, -0.939684391, 0, -0.342042685)
-            CFrameMon = CFrame.new(1354.347900390625, 87.27277374267578, -1393.946533203125)
-        elseif MyLevel == 100 or MyLevel <= 119 then
-            Mon = "Snowman"
-            LevelQuest = 2
-            NameQuest = "SnowQuest"
-            NameMon = "Snowman"
-            CFrameQuest = CFrame.new(1389.74451, 88.1519318, -1298.90796, -0.342042685, 0, 0.939684391, 0, 1, 0, -0.939684391, 0, -0.342042685)
-            CFrameMon = CFrame.new(1201.6412353515625, 144.57958984375, -1550.0670166015625)
-        elseif MyLevel == 120 or MyLevel <= 149 then
-            Mon = "Chief Petty Officer"
-            LevelQuest = 1
-            NameQuest = "MarineQuest2"
-            NameMon = "Chief Petty Officer"
-            CFrameQuest = CFrame.new(-5039.58643, 27.3500385, 4324.68018, 0, 0, -1, 0, 1, 0, 1, 0, 0)
-            CFrameMon = CFrame.new(-4881.23095703125, 22.65204429626465, 4273.75244140625)
-        elseif MyLevel == 150 or MyLevel <= 174 then
-            Mon = "Sky Bandit"
-            LevelQuest = 1
-            NameQuest = "SkyQuest"
-            NameMon = "Sky Bandit"
-            CFrameQuest = CFrame.new(-4839.53027, 716.368591, -2619.44165, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268)
-            CFrameMon = CFrame.new(-4953.20703125, 295.74420166015625, -2899.22900390625)
-        elseif MyLevel == 175 or MyLevel <= 189 then
-            Mon = "Dark Master"
-            LevelQuest = 2
-            NameQuest = "SkyQuest"
-            NameMon = "Dark Master"
-            CFrameQuest = CFrame.new(-4839.53027, 716.368591, -2619.44165, 0.866007268, 0, 0.500031412, 0, 1, 0, -0.500031412, 0, 0.866007268)
-            CFrameMon = CFrame.new(-5259.8447265625, 391.3976745605469, -2229.035400390625)
-        elseif MyLevel == 190 or MyLevel <= 209 then
-            Mon = "Prisoner"
-            LevelQuest = 1
-            NameQuest = "PrisonerQuest"
-            NameMon = "Prisoner"LevelQuest = 1
-            NameQuest = "PrisonerQuest"
-            NameMon = "Prisoner"
-            CFrameQuest = CFrame.new(5308.93115, 1.65517521, 475.120514, -0.0894274712, -5.00292918e-09, -0.995993316, 1.60817859e-09, 1, -5.16744869e-09, 0.995993316, -2.06384709e-09, -0.0894274712)
-            CFrameMon = CFrame.new(5098.9736328125, -0.3204058110713959, 474.2373352050781)
-        elseif MyLevel == 210 or MyLevel <= 249 then
-            Mon = "Dangerous Prisoner"
-            LevelQuest = 2
-            NameQuest = "PrisonerQuest"
-            NameMon = "Dangerous Prisoner"
-            CFrameQuest = CFrame.new(5308.93115, 1.65517521, 475.120514, -0.0894274712, -5.00292918e-09, -0.995993316, 1.60817859e-09, 1, -5.16744869e-09, 0.995993316, -2.06384709e-09, -0.0894274712)
-            CFrameMon = CFrame.new(5654.5634765625, 15.633401870727539, 866.2991943359375)
-        elseif MyLevel == 250 or MyLevel <= 274 then
-            Mon = "Toga Warrior"
-            LevelQuest = 1
-            NameQuest = "ColosseumQuest"
-            NameMon = "Toga Warrior"
-            CFrameQuest = CFrame.new(-1580.04663, 6.35000277, -2986.47534, -0.515037298, 0, -0.857167721, 0, 1, 0, 0.857167721, 0, -0.515037298)
-            CFrameMon = CFrame.new(-1820.21484375, 51.68385696411133, -2740.6650390625)
-        elseif MyLevel == 275 or MyLevel <= 299 then Mon = "Gladiator"
-            LevelQuest = 2
-            NameQuest = "ColosseumQuest"
-            NameMon = "Gladiator"
-            CFrameQuest = CFrame.new(-1580.04663, 6.35000277, -2986.47534, -0.515037298, 0, -0.857167721, 0, 1, 0, 0.857167721, 0, -0.515037298)
-            CFrameMon = CFrame.new(-1292.838134765625, 56.380882263183594, -3339.031494140625)
-        elseif MyLevel == 300 or MyLevel <= 324 then
-            Mon = "Military Soldier"
-            LevelQuest = 1
-            NameQuest = "MagmaQuest"
-            NameMon = "Military Soldier"
-            CFrameQuest = CFrame.new(-5313.37012, 10.9500084, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469)
-            CFrameMon = CFrame.new(-5411.16455078125, 11.081554412841797, 8454.29296875)
-        elseif MyLevel == 325 or MyLevel <= 374 then
-            Mon = "Military Spy"
-            LevelQuest = 2
-            NameQuest = "MagmaQuest"
-            NameMon = "Military Spy"
-            CFrameQuest = CFrame.new(-5313.37012, 10.9500084, 8515.29395, -0.499959469, 0, 0.866048813, 0, 1, 0, -0.866048813, 0, -0.499959469)
-            CFrameMon = CFrame.new(-5802.8681640625, 86.26241302490234, 8828.859375)
-        elseif MyLevel == 375 or MyLevel <= 399 then
-            Mon = "Fishman Warrior"
-            LevelQuest = 1
-            NameQuest = "FishmanQuest"
-            NameMon = "Fishman Warrior"
-            CFrameQuest = CFrame.new(61122.65234375, 18.497442245483, 1569.3997802734)
-            CFrameMon = CFrame.new(60878.30078125, 18.482830047607422, 1543.7574462890625)
-            if _G.AutoFarm and (CFrameQuest.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude > 10000 thengame:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance",Vector3.new(61163.8515625, 11.6796875, 1819.7841796875))
-            end
-        elseif MyLevel == 400 or MyLevel <= 449 then
-            Mon = "Fishman Commando"
-            LevelQuest = 2
-            NameQuest = "FishmanQuest"
-            NameMon = "Fishman Commando"
-            CFrameQuest = CFrame.new(61122.65234375, 18.497442245483, 1569.3997802734)
-            CFrameMon = CFrame.new(61922.6328125, 18.482830047607422, 1493.934326171875)
-            if _G.AutoFarm and (CFrameQuest.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude > 10000 then
-                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance",Vector3.new(61163.8515625, 11.6796875, 1819.7841796875))
-            end
-        elseif MyLevel == 450 or MyLevel <= 474 then
-            Mon = "God's Guard"
-            LevelQuest = 1
-            NameQuest = "SkyExp1Quest"
-            NameMon = "God's Guard"
-            CFrameQuest = CFrame.new(-4721.88867, 843.874695, -1949.96643, 0.996191859, -0, -0.0871884301, 0, 1, -0, 0.0871884301, 0, 0.996191859)
-            CFrameMon = CFrame.new(-4710.04296875, 845.2769775390625, -1927.3079833984375)
-            if _G.AutoFarm and (CFrameQuest.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude > 10000 then
-                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance",Vector3.new(-4607.82275, 872.54248, -1667.55688))
-            end
-        elseif MyLevel == 475 or MyLevel <= 524 then
-            Mon = "Shanda"
-            LevelQuest = 2
-            NameQuest = "SkyExp1Quest"
-            NameMon = "Shanda"
-            CFrameQuest = CFrame.new(-7859.09814, 5544.19043, -381.476196, -0.422592998, 0, 0.906319618, 0, 1, 0, -0.906319618, 0, -0.422592998)
-            CFrameMon = CFrame.new(-7678.48974609375, 5566.40380859375, -497.2156066894531)
-            if _G.AutoFarm and (CFrameQuest.Position - game.Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude > 10000 then
-                game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance",Vector3.new(-7894.6176757813, 5547.1416015625, -380.29119873047))
-            end
-        elseif MyLevel == 525 or MyLevel <= 549 then Mon = "Royal Squad"
-            LevelQuest = 1
-            NameQuest = "SkyExp2Quest"
-            NameMon = "Royal Squad"
-            CFrameQuest = CFrame.new(-7906.81592, 5634.6626, -1411.99194, 0, 0, -1, 0, 1, 0, 1, 0, 0)
-            CFrameMon = CFrame.new(-7624.25244140625, 5658.13330078125, -1467.354248046875)
-        elseif MyLevel == 550 or MyLevel <= 624 then
-            Mon = "Royal Soldier"
-            LevelQuest = 2
-            NameQuest = "SkyExp2Quest"
-            NameMon = "Royal Soldier"
-            CFrameQuest = CFrame.new(-7906.81592, 5634.6626, -1411.99194, 0, 0, -1, 0, 1, 0, 1, 0, 0)
-            CFrameMon = CFrame.new(-7836.75341796875, 5645.6640625, -1790.6236572265625)
-        elseif MyLevel == 625 or MyLevel <= 649 then
-            Mon = "Galley Pirate"
-            LevelQuest = 1
-            NameQuest = "FountainQuest"
-            NameMon = "Galley Pirate"
-            CFrameQuest = CFrame.new(5259.81982, 37.3500175, 4050.0293, 0.087131381, 0, 0.996196866, 0, 1, 0, -0.996196866, 0, 0.087131381)
-            CFrameMon = CFrame.new(5551.02197265625, 78.90135192871094, 3930.412841796875)
-        elseif MyLevel >= 650 then
-            Mon = "Galley Captain"
-            LevelQuest = 2
-            NameQuest = "FountainQuest"
-            NameMon = "Galley Captain"
-            CFrameQuest = CFrame.new(5259.81982, 37.3500175, 4050.0293, 0.087131381, 0, 0.996196866, 0, 1, 0, -0.996196866, 0, 0.087131381)
-            CFrameMon = CFrame.new(5441.95166015625, 42.50205993652344, 4950.09375)
-        end
-        
-
-            -- Ir para NPC da quest
-            moverPara(CFrameQuest)
-            wait(2)
-
-            -- Ir para mob e atacar
-            moverPara(CFrameMon)
-            wait(1)
-            if FastAttackActive then
-                Click()
-                AutoHaki()
-                wait(FastAttackDelay)
-            end
-            wait(0.1)
+    if fastAttackRunning then return end
+    fastAttackRunning = true
+    fastAttackConnection = RunService.RenderStepped:Connect(function()
+        if fastAttackRunning then
+            local mouse = player:GetMouse()
+            mouse1click()
         end
     end)
-end
+    print("Fast Attack iniciado!")
+end)
 
-local function KaitunLoop()
-    KaitunRunning = true
-    KaitunFarm()
-end
-
-btnStartKaitun.MouseButton1Click:Connect(function()
-    if not KaitunRunning then
-        KaitunLoop()
+btnStopFastAttack.MouseButton1Click:Connect(function()
+    if fastAttackRunning and fastAttackConnection then
+        fastAttackConnection:Disconnect()
+        fastAttackConnection = nil
+        fastAttackRunning = false
+        print("Fast Attack parado!")
     end
 end)
 
-btnStopKaitun.MouseButton1Click:Connect(function()
-    KaitunRunning = false
+-- Fullscreen Image Animation
+local PlayerGui = player:WaitForChild("PlayerGui")
+local screenGuiImage = Instance.new("ScreenGui")
+screenGuiImage.Name = "FullScreenImage"
+screenGuiImage.Parent = PlayerGui
+
+local imageLabel = Instance.new("ImageLabel")
+imageLabel.Parent = screenGuiImage
+imageLabel.Size = UDim2.new(1, 0, 1, 0)
+imageLabel.Position = UDim2.new(-1, 0, 0, 0)
+imageLabel.Image = "rbxassetid://119584522141804"
+imageLabel.BackgroundTransparency = 1
+
+local tweenInfo = TweenInfo.new(1, Enum.EasingStyle.Linear, Enum.EasingDirection.Out)
+local goal = {Position = UDim2.new(1, 0, 0, 0)}
+local tween = TweenService:Create(imageLabel, tweenInfo, goal)
+tween:Play()
+tween.Completed:Connect(function()
+    screenGuiImage:Destroy()
 end)
-
--- Rotina de compra automática (exemplo 2h)
-spawn(function()
-    while true do
-        moverPara(CFrame.new(-12491, 337, -7449))
-        -- Aqui você pode adicionar lógica para comprar "Dark Step", "Elétrico", "Kung-fu Aquático"
-        wait(2*3600) -- 2 horas
-    end
-end) --// BOT DE STATUS SEPARADO
-
-local Players = game:GetService("Players")
-local player = Players.LocalPlayer
-local RunService = game:GetService("RunService")
-
--- ScreenGui
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "StatusBotUI"
-ScreenGui.Parent = game:GetService("CoreGui")
-
--- Quadrado verde médio deitado
-local StatusFrame = Instance.new("Frame")
-StatusFrame.Size = UDim2.new(0, 300, 0, 100) -- quadrado médio
-StatusFrame.Position = UDim2.new(0.3, 0, 0.3, 0)
-StatusFrame.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
-StatusFrame.BorderSizePixel = 0
-StatusFrame.Active = true
-StatusFrame.Draggable = true
-StatusFrame.Parent = ScreenGui
-Instance.new("UICorner", StatusFrame).CornerRadius = UDim.new(0, 12)
-
--- Imagem sobreposta fundida
-local overlay = Instance.new("ImageLabel")
-overlay.Size = UDim2.new(1, 0, 1, 0)
-overlay.Position = UDim2.new(0, 0, 0, 0)
-overlay.BackgroundTransparency = 1
-overlay.Image = "rbxassetid://119584522141804"
-overlay.ImageTransparency = 0.3 -- funde com fundo verde
-overlay.Parent = StatusFrame
-
--- Texto de status
-local StatusText = Instance.new("TextLabel")
-StatusText.Size = UDim2.new(1, -10, 0, 30)
-StatusText.Position = UDim2.new(0, 5, 0, 35)
-StatusText.BackgroundTransparency = 1
-StatusText.TextColor3 = Color3.fromRGB(0, 0, 0)
-StatusText.Font = Enum.Font.SourceSansBold
-StatusText.TextSize = 18
-StatusText.Text = "Status: Idle"
-StatusText.Parent = StatusFrame
-
--- Função para atualizar status
-function updateStatus(txt)
-    StatusText.Text = "Status: "..txt
-end
-
--- Exemplo de atualização dinâmica
-spawn(function()
-    local messages = {"Idle", "Farming...", "Bringing Mobs...", "Attacking...", "Buying Items..."}
-    local i = 1
-    while true do
-        updateStatus(messages[i])
-        i = i + 1
-        if i > #messages then i = 1 end
-        wait(2)
-    end
-end)
-
-
